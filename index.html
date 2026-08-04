@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GradPlan - 대학원생 연구·프로젝트 계획 카드</title>
+  <!-- Google Fonts: Noto Sans KR & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       1. CORE DESIGN SYSTEM & VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --surface-bg: rgba(30, 41, 59, 0.7);
+      --surface-border: rgba(255, 255, 255, 0.1);
+      --surface-hover: rgba(51, 65, 85, 0.8);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: rgba(99, 102, 241, 0.15);
+
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a855f7;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    /* ==========================================================================
+       2. LAYOUT & CONTAINER
+       ========================================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+      padding: 20px 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #818cf8;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffffff, #c7d2fe, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    /* Main Grid: Form + Card List */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* ==========================================================================
+       3. FORM STYLING
+       ========================================================================== */
+    .form-card {
+      background: var(--surface-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--glass-shadow);
+      position: sticky;
+      top: 24px;
+    }
+
+    .form-card h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #f1f5f9;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group label .required {
+      color: var(--accent-rose);
+      margin-left: 2px;
+    }
+
+    .input-control {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    select.input-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%252394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px;
+      padding-right: 36px;
+    }
+
+    select.input-control option {
+      background: #1e293b;
+      color: var(--text-main);
+    }
+
+    textarea.input-control {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* Tasks list inputs */
+    .tasks-input-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-input-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-num-badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Range slider custom styling */
+    .progress-range-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .range-slider {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .progress-val-badge {
+      background: var(--primary-light);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    /* Form Buttons */
+    .form-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, #4338ca 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.45);
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+    }
+
+    /* ==========================================================================
+       4. MAIN DISPLAY & CARDS SECTION
+       ========================================================================== */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Filter & Stats Toolbar */
+    .toolbar {
+      background: var(--surface-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .stats-summary {
+      display: flex;
+      gap: 16px;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 6px 14px;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      width: 180px;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      width: 210px;
+      transition: width 0.3s ease;
+    }
+
+    .filter-select {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 6px 12px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    /* Project Card */
+    .project-card {
+      background: var(--surface-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Accent top bar indicator */
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--card-accent, var(--primary));
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .major-tag {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dday-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .dday-badge.urgent {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+    .dday-badge.normal {
+      background: rgba(6, 182, 212, 0.2);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+    }
+    .dday-badge.done {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .card-goal {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.4);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      word-break: break-word;
+      border-left: 3px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Tasks Checklist */
+    .card-tasks {
+      margin-bottom: 18px;
+    }
+
+    .tasks-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      padding: 4px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .task-checkbox {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .task-text.completed {
+      text-decoration: line-through;
+      color: var(--text-dim);
+    }
+
+    /* Progress section */
+    .card-progress-section {
+      margin-bottom: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent-cyan) 100%);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-bar-fill.complete {
+      background: linear-gradient(90deg, var(--accent-emerald) 0%, #34d399 100%);
+    }
+
+    /* Card Footer Actions */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .due-date-text {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    .icon-btn.delete:hover {
+      background: rgba(244, 63, 94, 0.2);
+      color: #f43f5e;
+    }
+
+    /* Empty state display */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface-bg);
+      backdrop-filter: blur(12px);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      opacity: 0.8;
+    }
+
+    .empty-state h3 {
+      font-size: 1.1rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    /* Modal for Editing */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      padding: 16px;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* ==========================================================================
+       5. RESPONSIVE DESIGN (MOBILE & TABLET)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+      .form-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 16px 12px;
+      }
+      header h1 {
+        font-size: 1.6rem;
+      }
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .stats-summary {
+        justify-content: space-between;
+      }
+      .filter-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .search-input {
+        width: 100%;
+      }
+      .search-input:focus {
+        width: 100%;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand-badge">🎓 Graduate Research Planner</div>
+      <h1>대학원생 연구·프로젝트 계획 카드</h1>
+      <p>목표와 할 일을 카드 한 장으로 관리하고 학위 청사진을 완성하세요.</p>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="app-layout">
+      
+      <!-- Left Column: Input Form -->
+      <section class="form-section">
+        <div class="form-card">
+          <h2 id="form-title">📝 새 프로젝트 등록</h2>
+          
+          <form id="project-form" onsubmit="handleFormSubmit(event)">
+            <input type="hidden" id="edit-id" value="">
+
+            <!-- 1. 프로젝트 제목 -->
+            <div class="form-group">
+              <label for="p-title">프로젝트 제목 <span class="required">*</span></label>
+              <input type="text" id="p-title" class="input-control" placeholder="예: LLM 기반 논문 자동 요약 연구" required>
+            </div>
+
+            <!-- 2. 전공 분야 -->
+            <div class="form-group">
+              <label for="p-major">전공 분야 <span class="required">*</span></label>
+              <select id="p-major" class="input-control" required>
+                <option value="" disabled selected>전공 분야를 선택하세요</option>
+                <option value="인공지능/IT">💻 인공지능 / IT</option>
+                <option value="생명과학/바이오">🧬 생명과학 / 바이오</option>
+                <option value="전자/전기공학">⚡ 전자 / 전기공학</option>
+                <option value="기계/재료공학">⚙️ 기계 / 재료공학</option>
+                <option value="자연과학(물리/화학/수학)">🔬 자연과학 (물리/화학/수학)</option>
+                <option value="의학/보건">🩺 의학 / 보건</option>
+                <option value="인문/사회과학">📚 인문 / 사회과학</option>
+                <option value="예체능/디자인">🎨 예체능 / 디자인</option>
+                <option value="기타 전공">🌐 기타 전공</option>
+              </select>
+            </div>
+
+            <!-- 3. 목표 -->
+            <div class="form-group">
+              <label for="p-goal">핵심 목표</label>
+              <textarea id="p-goal" class="input-control" placeholder="연구의 핵심 목표나 기대 성과를 적어주세요"></textarea>
+            </div>
+
+            <!-- 4. 해야 할 일 (최대 3개) -->
+            <div class="form-group">
+              <label>주요 해야 할 일 (최대 3개)</label>
+              <div class="tasks-input-container">
+                <div class="task-input-item">
+                  <span class="task-num-badge">1</span>
+                  <input type="text" id="p-task-1" class="input-control" placeholder="핵심 할 일 1 (예: 선행 논문 10편 조망)">
+                </div>
+                <div class="task-input-item">
+                  <span class="task-num-badge">2</span>
+                  <input type="text" id="p-task-2" class="input-control" placeholder="핵심 할 일 2 (예: 데이터셋 구축 및 전처리)">
+                </div>
+                <div class="task-input-item">
+                  <span class="task-num-badge">3</span>
+                  <input type="text" id="p-task-3" class="input-control" placeholder="핵심 할 일 3 (예: 실험 결과 데이터 분석)">
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. 완료 예정일 -->
+            <div class="form-group">
+              <label for="p-duedate">완료 예정일 <span class="required">*</span></label>
+              <input type="date" id="p-duedate" class="input-control" required>
+            </div>
+
+            <!-- 6. 현재 진행률 -->
+            <div class="form-group">
+              <label for="p-progress">현재 진행률</label>
+              <div class="progress-range-container">
+                <input type="range" id="p-progress" class="range-slider" min="0" max="100" value="0" oninput="updateProgressDisplay(this.value)">
+                <span id="progress-val-text" class="progress-val-badge">0%</span>
+              </div>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div class="form-actions">
+              <button type="button" class="btn btn-reset" onclick="resetProjectForm()">
+                🧹 초기화
+              </button>
+              <button type="submit" id="submit-btn" class="btn btn-primary">
+                ➕ 카드 추가
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Column: Toolbar & Cards List -->
+      <section class="main-content">
+        
+        <!-- Filter & Stats Bar -->
+        <div class="toolbar">
+          <div class="stats-summary">
+            <div class="stat-pill">전체: <strong id="stat-total">0</strong></div>
+            <div class="stat-pill">진행중: <strong id="stat-ongoing" style="color: var(--accent-cyan);">0</strong></div>
+            <div class="stat-pill">완료: <strong id="stat-completed" style="color: var(--accent-emerald);">0</strong></div>
+          </div>
+
+          <div class="filter-controls">
+            <input type="text" id="search-input" class="search-input" placeholder="🔍 검색어 입력..." oninput="renderCards()">
+            <select id="filter-major" class="filter-select" onchange="renderCards()">
+              <option value="ALL">전체 전공</option>
+              <option value="인공지능/IT">인공지능/IT</option>
+              <option value="생명과학/바이오">생명과학/바이오</option>
+              <option value="전자/전기공학">전자/전기공학</option>
+              <option value="기계/재료공학">기계/재료공학</option>
+              <option value="자연과학(물리/화학/수학)">자연과학</option>
+              <option value="의학/보건">의학/보건</option>
+              <option value="인문/사회과학">인문/사회과학</option>
+              <option value="예체능/디자인">예체능/디자인</option>
+              <option value="기타 전공">기타 전공</option>
+            </select>
+            <select id="filter-status" class="filter-select" onchange="renderCards()">
+              <option value="ALL">전체 상태</option>
+              <option value="ONGOING">진행중</option>
+              <option value="COMPLETED">완료됨</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Project Cards Grid -->
+        <div id="cards-container" class="cards-grid">
+          <!-- Dynamic Cards will be rendered here via JS -->
+        </div>
+
+      </section>
+
+    </div>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    /* ==========================================================================
+       STATE & CONSTANTS
+       ========================================================================== */
+    const STORAGE_KEY = 'gradplan_projects_data_v1';
+    let projects = [];
+
+    // Color Mapping per Major
+    const MAJOR_COLORS = {
+      '인공지능/IT': '#6366f1',
+      '생명과학/바이오': '#10b981',
+      '전자/전기공학': '#f59e0b',
+      '기계/재료공학': '#06b6d4',
+      '자연과학(물리/화학/수학)': '#a855f7',
+      '의학/보건': '#ec4899',
+      '인문/사회과학': '#3b82f6',
+      '예체능/디자인': '#f43f5e',
+      '기타 전공': '#64748b'
+    };
+
+    // Initial Sample Data for first-time visitors
+    const SAMPLE_PROJECTS = [
+      {
+        id: 'sample-1',
+        title: '멀티모달 AI 기반 학술 논문 자동 요약 및 인용 분석 시스템',
+        major: '인공지능/IT',
+        goal: '최신 Transformer 모델을 활용하여 대학원 연구 논문의 핵심 피구조와 인용 관계를 자동 분석하는 파이프라인 개발',
+        tasks: [
+          { text: '선행 연구 논문 15편 Survey 및 한계점 정리', done: true },
+          { text: 'arXiv 데이터셋 Crawling & Text Preprocessing', done: true },
+          { text: 'Fine-tuning 모델 성능 검증 및 BLEU 스코어 측정', done: false }
+        ],
+        dueDate: getRelativeDate(14), // D-14
+        progress: 65,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'sample-2',
+        title: '신경세포 가소성 측정을 위한 바이오 칩 센서 개발',
+        major: '생명과학/바이오',
+        goal: '실시간 전기신호 측정이 가능한 미세유체 칩 설계 및 세포 독성 테스트 완료',
+        tasks: [
+          { text: '미세유체 칩 CAD 도면 설계 및 3D 프린팅 샘플링', done: true },
+          { text: 'Primary Neuron 세포 배양 및 안정성 테스트', done: false },
+          { text: '학회 제출용 Abstract 및 그래프 초안 작성', done: false }
+        ],
+        dueDate: getRelativeDate(30), // D-30
+        progress: 40,
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    function getRelativeDate(daysFromNow) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysFromNow);
+      return d.toISOString().split('T')[0];
+    }
+
+    /* ==========================================================================
+       INITIALIZATION
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProjects();
+      // Set default target date to 1 month from now
+      document.getElementById('p-duedate').value = getRelativeDate(30);
+    });
+
+    function loadProjects() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          projects = JSON.parse(saved);
+        } catch (e) {
+          projects = [...SAMPLE_PROJECTS];
+        }
+      } else {
+        // Load default sample data
+        projects = [...SAMPLE_PROJECTS];
+        saveProjects();
+      }
+      renderCards();
+    }
+
+    function saveProjects() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+    }
+
+    /* ==========================================================================
+       FORM HANDLERS
+       ========================================================================== */
+    function updateProgressDisplay(val) {
+      document.getElementById('progress-val-text').textContent = val + '%';
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const editId = document.getElementById('edit-id').value;
+      const title = document.getElementById('p-title').value.trim();
+      const major = document.getElementById('p-major').value;
+      const goal = document.getElementById('p-goal').value.trim();
+      const dueDate = document.getElementById('p-duedate').value;
+      const progress = parseInt(document.getElementById('p-progress').value, 10) || 0;
+
+      // Extract tasks (up to 3)
+      const tasks = [];
+      for (let i = 1; i <= 3; i++) {
+        const val = document.getElementById(`p-task-${i}`).value.trim();
+        if (val) {
+          // If editing existing, retain task done status if task text matches
+          let isDone = false;
+          if (editId) {
+            const existing = projects.find(p => p.id === editId);
+            if (existing && existing.tasks[i - 1] && existing.tasks[i - 1].text === val) {
+              isDone = existing.tasks[i - 1].done;
+            }
+          }
+          tasks.push({ text: val, done: isDone });
+        }
+      }
+
+      if (!title || !major || !dueDate) {
+        alert('필수 입력 항목(* 프로젝트 제목, 전공 분야, 완료 예정일)을 확인해 주세요.');
+        return;
+      }
+
+      if (editId) {
+        // Edit Mode
+        const index = projects.findIndex(p => p.id === editId);
+        if (index !== -1) {
+          projects[index] = {
+            ...projects[index],
+            title,
+            major,
+            goal,
+            tasks,
+            dueDate,
+            progress
+          };
+        }
+      } else {
+        // Add Mode
+        const newProject = {
+          id: 'proj-' + Date.now(),
+          title,
+          major,
+          goal,
+          tasks,
+          dueDate,
+          progress,
+          createdAt: new Date().toISOString()
+        };
+        projects.unshift(newProject);
+      }
+
+      saveProjects();
+      resetProjectForm();
+      renderCards();
+    }
+
+    // Reset Form Function
+    function resetProjectForm() {
+      document.getElementById('project-form').reset();
+      document.getElementById('edit-id').value = '';
+      document.getElementById('p-progress').value = 0;
+      updateProgressDisplay(0);
+      document.getElementById('p-duedate').value = getRelativeDate(30);
+
+      // Reset form UI indicators
+      document.getElementById('form-title').innerHTML = '📝 새 프로젝트 등록';
+      document.getElementById('submit-btn').innerHTML = '➕ 카드 추가';
+    }
+
+    /* ==========================================================================
+       CARD RENDER & ACTIONS
+       ========================================================================== */
+    function calculateDDay(dueDateStr) {
+      if (!dueDateStr) return { text: '-', class: 'normal' };
+      const target = new Date(dueDateStr + 'T00:00:00');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const diffTime = target - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays === 0) return { text: 'D-Day', class: 'urgent' };
+      if (diffDays < 0) return { text: `D+${Math.abs(diffDays)}`, class: 'urgent' };
+      if (diffDays <= 7) return { text: `D-${diffDays}`, class: 'urgent' };
+      return { text: `D-${diffDays}`, class: 'normal' };
+    }
+
+    function renderCards() {
+      const container = document.getElementById('cards-container');
+      const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+      const majorFilter = document.getElementById('filter-major').value;
+      const statusFilter = document.getElementById('filter-status').value;
+
+      // Filter Logic
+      const filtered = projects.filter(p => {
+        // Search text filter
+        const matchSearch = p.title.toLowerCase().includes(searchQuery) ||
+                            (p.goal && p.goal.toLowerCase().includes(searchQuery));
+        
+        // Major filter
+        const matchMajor = majorFilter === 'ALL' || p.major === majorFilter;
+
+        // Status filter
+        let matchStatus = true;
+        if (statusFilter === 'ONGOING') matchStatus = p.progress < 100;
+        if (statusFilter === 'COMPLETED') matchStatus = p.progress >= 100;
+
+        return matchSearch && matchMajor && matchStatus;
+      });
+
+      // Update Statistics
+      document.getElementById('stat-total').textContent = projects.length;
+      document.getElementById('stat-ongoing').textContent = projects.filter(p => p.progress < 100).length;
+      document.getElementById('stat-completed').textContent = projects.filter(p => p.progress >= 100).length;
+
+      // Render Empty State
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📂</div>
+            <h3>등록된 프로젝트가 없습니다</h3>
+            <p>왼쪽 입력 폼을 통해 연구 및 프로젝트 계획 카드를 작성해 보세요.</p>
+            <button class="btn btn-reset" onclick="loadSampleDataAgain()">
+              🔄 예시 데이터 다시 불러오기
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Render Cards HTML
+      container.innerHTML = filtered.map(p => {
+        const accentColor = MAJOR_COLORS[p.major] || '#6366f1';
+        const dday = p.progress >= 100 ? { text: '완료', class: 'done' } : calculateDDay(p.dueDate);
+        const isComplete = p.progress >= 100;
+
+        // Render Tasks list inside card
+        const tasksHTML = (p.tasks && p.tasks.length > 0) ? `
+          <div class="card-tasks">
+            <div class="tasks-title">해야 할 일 (${p.tasks.filter(t => t.done).length}/${p.tasks.length})</div>
+            ${p.tasks.map((t, idx) => `
+              <div class="task-item" onclick="toggleTaskDone('${p.id}', ${idx})">
+                <input type="checkbox" class="task-checkbox" ${t.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleTaskDone('${p.id}', ${idx})">
+                <span class="task-text ${t.done ? 'completed' : ''}">${escapeHTML(t.text)}</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="project-card" style="--card-accent: ${accentColor};">
+            <div>
+              <div class="card-header">
+                <span class="major-tag" style="border-color: ${accentColor}40; color: ${accentColor}; background: ${accentColor}15;">
+                  ${escapeHTML(p.major)}
+                </span>
+                <span class="dday-badge ${dday.class}">${dday.text}</span>
+              </div>
+
+              <h3 class="card-title">${escapeHTML(p.title)}</h3>
+              
+              ${p.goal ? `<div class="card-goal">${escapeHTML(p.goal)}</div>` : ''}
+
+              ${tasksHTML}
+            </div>
+
+            <div>
+              <!-- Progress Bar -->
+              <div class="card-progress-section">
+                <div class="progress-header">
+                  <span>진행률</span>
+                  <strong>${p.progress}%</strong>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill ${isComplete ? 'complete' : ''}" style="width: ${p.progress}%;"></div>
+                </div>
+              </div>
+
+              <!-- Footer -->
+              <div class="card-footer">
+                <span class="due-date-text">
+                  📅 ${p.dueDate ? p.dueDate.replaceAll('-', '.') : '기한 없음'}
+                </span>
+                <div class="card-btn-group">
+                  <button class="icon-btn" title="수정" onclick="editProject('${p.id}')">✏️</button>
+                  <button class="icon-btn delete" title="삭제" onclick="deleteProject('${p.id}')">🗑️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* Helper: Escape HTML to prevent XSS */
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str.replace(/[&<>'"]/g, 
+        tag => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[tag] || tag)
+      );
+    }
+
+    /* Toggle Task Done status */
+    function toggleTaskDone(projId, taskIdx) {
+      const proj = projects.find(p => p.id === projId);
+      if (proj && proj.tasks[taskIdx]) {
+        proj.tasks[taskIdx].done = !proj.tasks[taskIdx].done;
+        
+        // Auto update progress based on task completion if all tasks completed
+        const total = proj.tasks.length;
+        const doneCount = proj.tasks.filter(t => t.done).length;
+        if (total > 0) {
+          proj.progress = Math.round((doneCount / total) * 100);
+        }
+
+        saveProjects();
+        renderCards();
+      }
+    }
+
+    /* Edit Project */
+    function editProject(id) {
+      const proj = projects.find(p => p.id === id);
+      if (!proj) return;
+
+      document.getElementById('edit-id').value = proj.id;
+      document.getElementById('p-title').value = proj.title;
+      document.getElementById('p-major').value = proj.major;
+      document.getElementById('p-goal').value = proj.goal || '';
+      document.getElementById('p-duedate').value = proj.dueDate;
+      document.getElementById('p-progress').value = proj.progress;
+      updateProgressDisplay(proj.progress);
+
+      // Tasks
+      document.getElementById('p-task-1').value = proj.tasks && proj.tasks[0] ? proj.tasks[0].text : '';
+      document.getElementById('p-task-2').value = proj.tasks && proj.tasks[1] ? proj.tasks[1].text : '';
+      document.getElementById('p-task-3').value = proj.tasks && proj.tasks[2] ? proj.tasks[2].text : '';
+
+      // Update Form Title
+      document.getElementById('form-title').innerHTML = '✏️ 프로젝트 수정';
+      document.getElementById('submit-btn').innerHTML = '💾 수정 저장';
+
+      // Scroll to form smoothly on mobile
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* Delete Project */
+    function deleteProject(id) {
+      if (confirm('이 프로젝트 카드를 삭제하시겠습니까?')) {
+        projects = projects.filter(p => p.id !== id);
+        saveProjects();
+        renderCards();
+      }
+    }
+
+    /* Reload Sample Data */
+    function loadSampleDataAgain() {
+      projects = [...SAMPLE_PROJECTS];
+      saveProjects();
+      renderCards();
+    }
+  </script>
+</body>
+</html>
